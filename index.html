@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Portfolio Ultra-Update</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@400;900&display=swap');
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        .title-font {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+        }
+
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: #e11d48;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            mix-blend-mode: difference;
+        }
+
+        #control-bar {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(15px);
+            padding: 12px 30px;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            color: #555;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            color: #e11d48;
+        }
+
+        .step {
+            position: absolute;
+            opacity: 0;
+            display: none;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Media Zoom Effect */
+        .media-card {
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: zoom-in;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .media-card:hover {
+            transform: scale(1.03);
+            border-color: #e11d48;
+        }
+
+        /* Media Viewer Overlay */
+        #viewer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.98);
+            display: none;
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #viewer-content {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 12px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        #info-panel {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            z-index: 500;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ဖုန်းမှာ စာလုံးတွေ အလွန်ကြီးမနေအောင် ချိန်ညှိချက် */
+        @media (max-width: 768px) {
+            .title-font {
+                font-size: 2.5rem !important;
+                line-height: 1.2;
+            }
+
+            #control-bar {
+                width: 90%;
+                padding: 10px 15px;
+                gap: 10px;
+            }
+
+            .nav-btn {
+                font-size: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body onclick="handleGlobalNavigation(event)">
+
+    <div id="cursor"></div>
+
+    <div id="control-bar" onclick="event.stopPropagation()">
+        <div class="nav-btn active" id="btn-intro" onclick="restartJourney()">HOME</div>
+        <div class="h-4 w-[1px] bg-zinc-800"></div>
+        <div class="nav-btn" onclick="toggleInfo(event, true)">ABOUT (I)</div>
+        <div class="h-4 w-[1px] bg-zinc-800"></div>
+        <div class="nav-btn" id="btn-work" onclick="revealGallery()">WORKS</div>
+        <div class="h-4 w-[1px] bg-zinc-800"></div>
+        <a href="tel:09670636574" class="nav-btn hover:text-white">CALL ME</a>
+    </div>
+
+    <div id="viewer-overlay" onclick="closeViewer()">
+        <button class="absolute top-10 right-10 text-white text-4xl font-thin">&times;</button>
+        <div id="viewer-container" class="flex flex-col items-center">
+        </div>
+        <p id="viewer-title" class="mt-8 title-font text-rose-600 text-xl font-bold"></p>
+    </div>
+
+    <div id="intro-container" class="relative w-full h-screen flex items-center justify-center bg-black z-50">
+        <div class="step flex flex-col items-center">
+            <h1 class="title-font text-6xl md:text-9xl font-black">CREATIVE</h1>
+            <p class="text-rose-600 tracking-[1.5em] text-[10px] mt-4 font-bold">2026 EDITION</p>
+        </div>
+
+        <div class="step flex flex-col items-center">
+            <h1 class="title-font text-5xl md:text-8xl font-black italic cursor-pointer"
+                onclick="toggleInfo(event, true)">
+                I AM <span class="text-rose-600">Khant Si Thu[ZED]</span>
+            </h1>
+            <p class="mt-6 text-xs tracking-[0.4em] text-zinc-500 uppercase italic">Tap name for Biography</p>
+        </div>
+
+        <div class="step flex flex-col items-center">
+            <h1 class="title-font text-4xl md:text-7xl font-black mb-8 italic">THE WORK.</h1>
+            <div class="px-12 py-4 border-2 border-white text-sm font-black title-font hover:bg-white hover:text-black transition-all"
+                onclick="revealGallery()">ENTER SHOWCASE</div>
+        </div>
+    </div>
+
+    <div id="info-panel" onclick="toggleInfo(event, false)">
+        <div class="max-w-4xl w-full p-10 bg-zinc-950 border border-zinc-900 rounded-[2.5rem] relative"
+            onclick="event.stopPropagation()">
+            <h2 class="title-font text-rose-600 text-3xl font-black mb-10 border-l-4 border-rose-600 pl-6">BIOGRAPHY
+            </h2>
+            <div class="grid md:grid-cols-2 gap-12">
+                <p class="text-zinc-400 leading-relaxed text-lg">
+                    ကျွန်တော်ဟာ visual story-telling ကို အခြေခံပြီး Brand တွေရဲ့ တန်ဖိုးကို မြှင့်တင်ပေးတဲ့ Creative
+                    Specialist တစ်ဦးဖြစ်ပါတယ်။
+                </p>
+                <div class="space-y-6">
+                    <div class="group">
+                        <p class="text-zinc-600 text-[10px] font-black tracking-widest uppercase mb-1">Phone Number</p>
+                        <a href="tel:0912345678" class="text-2xl font-black hover:text-rose-600 transition-colors">09
+                            670636574</a>
+                    </div>
+                    <div class="group">
+                        <p class="text-zinc-600 text-[10px] font-black tracking-widest uppercase mb-1">Email Address</p>
+                        <p class="text-2xl font-black">khantsithu033@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="toggleInfo(event, false)"
+                class="mt-12 text-rose-600 text-xs font-black tracking-widest uppercase border-b border-rose-600 pb-1">CLOSE</button>
+        </div>
+    </div>
+
+    <div id="work-container" class="hidden opacity-0 fixed inset-0 overflow-y-auto bg-black p-8 md:p-24 z-10">
+        <div class="max-w-7xl mx-auto pb-32">
+            <h1 class="title-font text-5xl md:text-8xl font-black mb-20 italic">GALLERY.</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+                <div class="media-card aspect-video bg-zinc-900 rounded-[2rem] border border-zinc-800"
+                    onclick="openViewer('video', 'video1.mp4', 'COMMERCIAL CAMPAIGN 01')">
+                    <video src="video1.mp4" muted loop onmouseover="this.play()" onmouseout="this.pause()"
+                        class="w-full h-full object-cover opacity-50"></video>
+                    <div class="absolute bottom-6 left-6 pointer-events-none">
+                        <p class="title-font font-black italic text-lg">PLAY VIDEO</p>
+                    </div>
+                </div>
+
+                <div class="media-card aspect-square bg-zinc-900 rounded-[2rem] border border-zinc-800 md:row-span-2"
+                    onclick="openViewer('image', 'photo1.jpg', 'BRAND IDENTITY DESIGN')">
+                    <img src="photo1.jpg" class="w-full h-full object-cover opacity-50">
+                    <div class="absolute bottom-6 left-6 pointer-events-none">
+                        <p class="title-font font-black italic text-lg">VIEW PHOTO</p>
+                    </div>
+                </div>
+
+                <div class="media-card aspect-video bg-zinc-900 rounded-[2rem] border border-zinc-800"
+                    onclick="openViewer('video', 'video2.mp4', 'SOCIAL MEDIA ADS')">
+                    <video src="video2.mp4" muted loop onmouseover="this.play()" onmouseout="this.pause()"
+                        class="w-full h-full object-cover opacity-50"></video>
+                    <div class="absolute bottom-6 left-6 pointer-events-none">
+                        <p class="title-font font-black italic text-lg">PLAY VIDEO</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const steps = document.querySelectorAll('.step');
+        let isInfoOpen = false;
+        let inGallery = false;
+
+        document.addEventListener('mousemove', (e) => {
+            gsap.to("#cursor", { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+
+        gsap.set(steps[0], { display: 'flex', opacity: 1 });
+
+        function handleGlobalNavigation(e) {
+            if (isInfoOpen || inGallery || document.getElementById('viewer-overlay').style.display === 'flex') return;
+            goToNextStep();
+        }
+
+        function goToNextStep() {
+            if (currentStep < steps.length - 1) {
+                gsap.to(steps[currentStep], { opacity: 0, scale: 1.1, duration: 0.6, display: 'none' });
+                currentStep++;
+                gsap.set(steps[currentStep], { display: 'flex', scale: 0.9 });
+                gsap.to(steps[currentStep], { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" });
+            } else {
+                revealGallery();
+            }
+        }
+
+        function openViewer(type, src, title) {
+            const overlay = document.getElementById('viewer-overlay');
+            const container = document.getElementById('viewer-container');
+            const titleElem = document.getElementById('viewer-title');
+
+            if (type === 'video') {
+                container.innerHTML = `<video src="${src}" controls autoplay class="w-full h-auto max-h-[70vh] rounded-lg"></video>`;
+            } else {
+                container.innerHTML = `<img src="${src}" class="w-full h-auto max-h-[70vh] rounded-lg">`;
+            }
+
+            titleElem.innerText = title;
+            overlay.style.display = 'flex';
+            gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+            gsap.from(container, { scale: 0.8, duration: 0.5, ease: "back.out(1.7)" });
+        }
+
+        function closeViewer() {
+            const overlay = document.getElementById('viewer-overlay');
+            gsap.to(overlay, {
+                opacity: 0, duration: 0.3, onComplete: () => {
+                    overlay.style.display = 'none';
+                    document.getElementById('viewer-container').innerHTML = '';
+                }
+            });
+        }
+
+        function revealGallery() {
+            inGallery = true;
+            document.getElementById('btn-work').classList.add('active');
+            document.getElementById('btn-intro').classList.remove('active');
+            gsap.to("#intro-container", { y: "-100%", duration: 1.2, ease: "expo.inOut" });
+            const work = document.getElementById('work-container');
+            work.classList.remove('hidden');
+            gsap.to(work, { opacity: 1, duration: 1 });
+            document.body.style.overflow = 'auto';
+        }
+
+        function restartJourney() {
+            inGallery = false;
+            currentStep = 0;
+            document.body.style.overflow = 'hidden';
+            document.getElementById('btn-intro').classList.add('active');
+            document.getElementById('btn-work').classList.remove('active');
+            gsap.to("#work-container", { opacity: 0, duration: 0.5, onComplete: () => document.getElementById('work-container').classList.add('hidden') });
+            gsap.to("#intro-container", { y: "0%", duration: 1.2, ease: "expo.inOut" });
+            steps.forEach((s, i) => {
+                gsap.set(s, { display: i === 0 ? 'flex' : 'none', opacity: i === 0 ? 1 : 0 });
+            });
+        }
+
+        function toggleInfo(e, open) {
+            if (e) e.stopPropagation();
+            isInfoOpen = open;
+            const panel = document.getElementById('info-panel');
+            if (open) {
+                panel.style.display = 'flex';
+                gsap.fromTo(panel, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+            } else {
+                gsap.to(panel, { opacity: 0, duration: 0.3, onComplete: () => panel.style.display = 'none' });
+            }
+        }
+    </script>
+</body>
+
+</html>
